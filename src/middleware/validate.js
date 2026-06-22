@@ -7,18 +7,17 @@ function validateShortenBody(ctx, next) {
     return;
   }
 
-  let parsed;
-  try {
-    parsed = new URL(url);
-  } catch (_) {
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
     ctx.status = 400;
-    ctx.body = { error: 'Invalid URL format' };
+    ctx.body = { error: 'URL must start with http:// or https://' };
     return;
   }
 
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+  try {
+    new URL(url);
+  } catch (_) {
     ctx.status = 400;
-    ctx.body = { error: 'URL must start with http:// or https://' };
+    ctx.body = { error: 'Invalid URL format' };
     return;
   }
 

@@ -1,8 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const { nanoid } = require('nanoid');
 
 const DATA_DIR = path.resolve(__dirname, '../../data');
 const LINKS_FILE = path.join(DATA_DIR, 'links.json');
+const MAX_RETRIES = 3;
+
+let _writeQueue = Promise.resolve();
 
 function ensureDataFile() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -31,17 +35,27 @@ function writeAll(data) {
   fs.renameSync(tmp, LINKS_FILE);
 }
 
-function createLink(shortCode, originalUrl) {
-  const all = readAll();
-  const entry = {
-    shortCode,
-    originalUrl,
-    visits: 0,
-    createdAt: new Date().toISOString(),
-  };
-  all[shortCode] = entry;
-  writeAll(all);
-  return entry;
+function createLink(originalUrl) {
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt += 1) {
+    const shortCode = nanoid(6);
+    if (getLink(shortCode)) {
+      continue;
+    }
+    const all = readAll();
+    if (all[shortCode]) {
+      continue;
+    }
+    const entry = {
+      shortCode,
+      originalUrl,
+      visits: 0,
+      createdAt: new Date().toISOString(),
+    };
+    all[shortCode] = entry;
+    writeAll(all);
+    return entry;
+  }
+  return null;
 }
 
 function getLink(shortCode) {
@@ -50,11 +64,22 @@ function getLink(shortCode) {
 }
 
 function incrementVisits(shortCode) {
-  const all = readAll();
-  if (!all[shortCode]) return null;
-  all[shortCode].visits += 1;
-  writeAll(all);
-  return all[shortCode];
+  return new Promise((resolve, reject) => {
+    _writeQueue = _writeQueue
+      .then(() => {
+        const all = readAll();
+        if (!all[shortCode]) {
+          resolve(null);
+          return;
+        }
+        all[shortCode].visits += 1;
+        writeAll(all);
+        resolve(all[shortCode]);
+      })
+      .catch((err) => {
+        reject(err);
+      });
+  });
 }
 
 module.exports = {
