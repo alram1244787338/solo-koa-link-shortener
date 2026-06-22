@@ -1,0 +1,30 @@
+{
+  "name": "koa-link-shortener",
+  "version": "1.0.0",
+  "description": "Short link service built with Koa",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alram1244787338/solo-koa-link-shortener.git"
+  },
+  "keywords": [
+    "koa",
+    "short-link",
+    "url-shortener"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/alram1244787338/solo-koa-link-shortener/issues"
+  },
+  "homepage": "https://github.com/alram1244787338/solo-koa-link-shortener#readme",
+  "dependencies": {
+    "koa": "^3.2.1",
+    "koa-bodyparser": "^4.4.1",
+    "koa-router": "^14.0.0"
+  }
+}
