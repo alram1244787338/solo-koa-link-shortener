@@ -4,7 +4,8 @@
   "description": "Short link service built with Koa",
   "main": "src/app.js",
   "scripts": {
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "test": "jest"
   },
   "repository": {
     "type": "git",
@@ -22,10 +23,18 @@
     "url": "https://github.com/alram1244787338/solo-koa-link-shortener/issues"
   },
   "homepage": "https://github.com/alram1244787338/solo-koa-link-shortener#readme",
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {}
+  },
   "dependencies": {
     "koa": "^3.2.1",
     "koa-bodyparser": "^4.4.1",
     "koa-router": "^14.0.0",
     "nanoid": "^3.3.15"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2"
   }
 }
